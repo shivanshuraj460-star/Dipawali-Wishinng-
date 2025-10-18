@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diwali Wish Generator.</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            background: linear-gradient(135deg,#ff6600 0%,#ff3300 50%,#cc0000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center content vertically */
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .rangoli{
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            opacity: 0.15;
+            z-index: 1;
+            animation: rotateRangoli 20s linear infinite;
+        }
+        .rangoli-pattern{
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .petal{
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ffcc00, #ff9933, #ff6600);
+            border-radius: 50% 0;
+            transform-origin: 100% 100%;
+        }
+        /* Positioning petals from the center of the rangoli div */
+        .petal:nth-child(1){transform: translate(150px, 150px) rotate(0deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(2){transform: translate(150px, 150px) rotate(45deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(3){transform: translate(150px, 150px) rotate(90deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(4){transform: translate(150px, 150px) rotate(135deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(5){transform: translate(150px, 150px) rotate(180deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(6){transform: translate(150px, 150px) rotate(225deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(7){transform: translate(150px, 150px) rotate(270deg) translate(0,-120px) rotate(45deg);}
+        .petal:nth-child(8){transform: translate(150px, 150px) rotate(315deg) translate(0,-120px) rotate(45deg);}
+
+
+        @keyframes rotateRangoli {
+            from {transform: translate(-50%, -50%) rotate(0deg);}
+            to {transform: translate(-50%, -50%) rotate(360deg);}
+        }
+        .sparkle{
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 10px #ffcc00;
+            animation: sparkleAnim 0.6s ease-out forwards;
+        }
+        @keyframes sparkleAnim{
+            0% {transform: scale(1);opacity: 1;}
+            100% {transform: scale(0);opacity: 0;}
+        }
+        .container{
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 204, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+        }
+        h1{
+            color: #ffd700;
+            font-size: clamp(2rem,6vw,3.5rem);
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            letter-spacing: 2px;
+        }
+        .diya-icon{
+            font-size: 2rem;
+            display: inline-block;
+            margin: 0 10px;
+            animation: flicker 1s ease-in-out infinite alternate;
+        }
+        @keyframes flicker{
+            0%, 100% {opacity: 1; transform: scale(1);}
+            50% {opacity: 0.7; transform: scale(0.95);}
+        }
+
+        .input-container{
+            position: relative;
+            margin-bottom: 30px;
+        }
+        input[type="text"]{
+            width: 100%;
+            padding: 20px 60px;
+            font-size: 1.3rem;
+            border: 3px solid #ff9933;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-family: inherit;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ffd700;
+            background: #fff;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+            transform: scale(1.02); /* Reduced scale slightly for better feel */
+        }
+        input[type="text"]::placeholder{
+            color: #999;
+        }
+        .input-diya-left, .input-diya-right{
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+        }
+        .input-diya-left{left:15px}
+        .input-diya-right{right:15px;}
+
+        .generate-btn{
+            background: linear-gradient(135deg,#ff9933,#ffcc00);
+            color: #000;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 153, 51, 0.5);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .generate-btn:hover{
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 153, 51, 0.7);
+            background: linear-gradient(135deg, #ffcc00,#ffd700);
+        }
+        .generate-btn:active{
+            transform: translateY(-2px);
+        }
+        .wish-message{
+            display: none;
+            margin: 30px 0 0;
+            padding: 30px;
+            border-radius: 15px; /* Added border-radius */
+            background: linear-gradient(135deg,rgba(255,215,0,0.9),rgba(255,153,51,0.9));
+            font-size: 1.5rem;
+            color: #000;
+            font-weight: bold;
+            animation: popIn 0.5s ease-out;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.6);
+            line-height: 1.6;
+            text-align: center;
+        }
+        @keyframes popIn{
+            0% {transform: scale(0);opacity: 0;}
+            50% {transform: scale(1.1);}
+            100% {transform: scale(1);opacity: 1;}
+        }
+        .confetti{
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall{
+            0%{
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100%{
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        .firework{
+            position: fixed;
+            width: 0.5vmin;
+            aspect-ratio: 1;
+            background: 
+            radial-gradient(circle,var(--color1) var(--particleSize),transparent 0) 0% 0%,
+            radial-gradient(circle,var(--color2) var(--particleSize),transparent 0) 20% 20%,
+            radial-gradient(circle,var(--color3) var(--particleSize),transparent 0) 40% 40%,
+            radial-gradient(circle,var(--color4) var(--particleSize),transparent 0) 60% 60%,
+            radial-gradient(circle,var(--color5) var(--particleSize),transparent 0) 80% 80%,
+            radial-gradient(circle,var(--color6) var(--particleSize),transparent 0) 100% 100%;
+            background-size: var(--initialSize) var(--initialSize);
+            background-repeat: no-repeat;
+            --initialSize:0.5vmin;
+            --finalSize: 45vmin;
+            --particleSize:0.3vmin;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0; /* Initially hidden */
+        }
+        .firework-active{
+            animation: fireworkExplode 1.5s ease-out;
+        }
+        @keyframes fireworkExplode{
+            0%{
+                opacity: 1;
+                width: var(--initialSize);
+                height: var(--initialSize);
+            }
+            100% {
+                opacity: 0;
+                width: var(--finalSize);
+                height: var(--finalSize);
+            }
+        }
+        @media(max-width:768px){
+            .container{
+                padding: 30px 20px;
+            }
+            h1{
+                margin-bottom: 20px;
+            }
+            input[type="text"]{
+                padding: 18px 50px;
+                font-size: 1.1rem;
+            }
+            .generate-btn{
+                padding: 15px 40px;
+                font-size: 1.2rem;
+            }
+            .wish-message{
+                font-size: 1.2rem;
+                padding: 25px;
+            }
+            .rangoli{
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="crackerSound" src="cracker.mp3" preload="auto"></audio> 
+    <div class="rangoli">
+        <div class="rangoli-pattern">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+        </div>
+    </div>
+    <div class="container">
+        <h1><span class="diya-icon">🪔</span>Diwali Wishes <span class="diya-icon">🪔</span></h1>
+        <div class="input-container">
+            <span class="input-diya-left diya-icon">🪔</span>
+            <input type="text" id="nameInput" placeholder="Enter Your Name" autocomplete="off">
+            <span class="input-diya-right diya-icon">🪔</span>
+        </div>
+        <button class="generate-btn" id="generateBtn">💥Generate Wish 💥</button>
+        <div class="wish-message" id="wishMessage"></div>
+    </div>
+    <script>
+        const nameInput = document.getElementById('nameInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const wishMessage = document.getElementById('wishMessage');
+        const crackerSound = document.getElementById('crackerSound'); // Get the audio element
+        
+        // --- Mouse move sparkle effects ---
+        document.addEventListener('mousemove',function(e){
+            if(Math.random() > 0.7){
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                // Corrected: Use e.pageX/e.pageY and = to assign values
+                sparkle.style.left = e.pageX + (Math.random()*20 - 10) +'px';
+                sparkle.style.top = e.pageY + (Math.random()*20 - 10) +'px';
+                sparkle.style.background = `hsl(${Math.random() *60 +20},100%,70%)`;
+                document.body.appendChild(sparkle);
+
+                setTimeout(()=>{
+                    document.body.removeChild(sparkle);
+                },600);
+            } 
+        });
+
+        // --- Generate wish on button click ---
+        generateBtn.addEventListener('click',function(){
+            const name = nameInput.value.trim();
+            if (name ===''){ // Use strict equality
+                alert('Please enter your name! 🪔');
+                nameInput.focus();
+                return;
+            }
+            
+            // Display personalized message
+            const wishes = [
+                `Happy Diwali, ${name}! May the lights of this festival brighten every moment of your life with happiness and prosperity! ✨`,
+                `${name}, wishing you a Diwali filled with joy, prosperity, and endless happiness. May Goddess Lakshmi bless you! 🪔`,
+                `May this Diwali bring you success, good health, and immense light, dear ${name}! Have a spectacular celebration! 🌟`,
+                `${name}, may your life sparkle with the joy of diyas and the warmth of family this Diwali. Shubh Deepawali! 💖`,
+                `Wishing ${name} a blessed and prosperous Diwali 2025! May the divine light of Diwali shine bright in your life. 🙏`
+            ];
+            const randomWish = wishes[Math.floor(Math.random()*wishes.length)];
+            wishMessage.textContent = randomWish;
+            wishMessage.style.display = 'block';
+
+            // Play cracker sound 💥
+            if (crackerSound) {
+                crackerSound.volume = 0.5;
+                crackerSound.currentTime = 0;
+                crackerSound.play().catch(error => {
+                    console.warn("Audio play failed, may be due to browser autoplay policy.", error);
+                });
+            }
+
+            // Vibrate on mobile
+            if('vibrate' in navigator){
+                navigator.vibrate([200,100,200]);
+            }
+
+            // Create confetti explosion
+            createConfetti();
+            // Create fireworks
+            createFireworks();
+        });
+
+        // --- Confetti Animation ---
+        function createConfetti(){
+            const colors = ['#ff6600','#ff9933','#ffcc00','#ffd700','#ff0066','#ff3300'];
+            const confettiCount = 100;
+            for (let i = 0; i< confettiCount; i++){
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw' ;
+                confetti.style.top = '-10px'; // Start slightly off-screen
+                confetti.style.background = colors[Math.floor(Math.random()*colors.length)];
+                confetti.style.animation = `confettiFall ${Math.random()*2 + 2}s ease-in forwards`;
+                confetti.style.animationDelay = Math.random()*0.3 + 's';
+
+                if(Math.random()>0.5){
+                    confetti.style.borderRadius = '50%'; // Make some round
+                }
+                document.body.appendChild(confetti);
+
+                setTimeout(() => {
+                    document.body.removeChild(confetti);
+                },4000);
+            }
+        }
+
+        // --- Fireworks Animation ---
+        function createFireworks(){
+            const positions = [
+                {top:'20%',left:'20%'},
+                {top:'30%',left:'80%'},
+                {top:'50%',left:'50%'},
+                {top:'70%',left:'30%'},
+                {top:'60%',left:'70%'},
+            ];
+            const colors = ['#ff0066', '#ffcc00', '#ff9933', '#00ff99', '#0099ff', '#ff6600'];
+
+            positions.forEach((pos, index) => {
+                setTimeout(()=>{
+                    const firework = document.createElement('div');
+                    firework.className = 'firework firework-active';
+                    firework.style.top = pos.top;
+                    firework.style.left = pos.left;
+
+                    // Set colors using CSS variables
+                    firework.style.setProperty('--color1', colors[Math.floor(Math.random() * colors.length)]);
+                    firework.style.setProperty('--color2', colors[Math.floor(Math.random() * colors.length)]);
+                    firework.style.setProperty('--color3', colors[Math.floor(Math.random() * colors.length)]);
+                    firework.style.setProperty('--color4', colors[Math.floor(Math.random() * colors.length)]);
+                    firework.style.setProperty('--color5', colors[Math.floor(Math.random() * colors.length)]);
+                    firework.style.setProperty('--color6', colors[Math.floor(Math.random() * colors.length)]);
+                    
+                    document.body.appendChild(firework);
+
+                    setTimeout(()=>{
+                        document.body.removeChild(firework);
+                    },1500); // Duration of the animation
+                }, index * 300); // Stagger the fireworks
+            });
+        }
+        
+        // --- Input Handling ---
+        // Add focus on input
+        window.addEventListener('load',function(){
+            nameInput.focus();
+        });
+
+        // Allow 'Enter' key to generate wish
+        nameInput.addEventListener('keypress',function(e){
+            if (e.key ==='Enter'){
+                generateBtn.click();
+            }
+        });
+        
+    </script>
+</body>
+</html>
